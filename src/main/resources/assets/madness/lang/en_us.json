@@ -1,0 +1,19 @@
+{
+  "item.madness.mad_core": "Mad Core",
+  "item.madness.mad_core.tooltip": "Use on Crying Obsidian or a Block of Gold to summon The Madman.",
+  "item.madness.mad_core.wrong_block": "Use on Crying Obsidian or a Block of Gold to summon The Madman.",
+  "item.madness.mad_core.peaceful": "The Madman cannot be summoned in Peaceful difficulty.",
+  "item.madness.mad_core.no_space": "Not enough vertical space above the altar to summon The Madman.",
+
+  "item.madness.madness_maul": "Madness Maul",
+  "item.madness.madness_maul.tooltip": "Right-click to unleash a Madness Slam, launching nearby foes skyward.",
+
+  "item.madness.mad_eye_spawn_egg": "Mad Eye Spawn Egg",
+  "item.madness.mad_man_spawn_egg": "The Madman Spawn Egg",
+
+  "entity.madness.mad_eye": "Mad Eye",
+  "entity.madness.mad_man": "The Madman",
+  "entity.madness.mad_man.enraged": "The Madman - Enraged",
+
+  "itemGroup.madness.madness": "Madness"
+}

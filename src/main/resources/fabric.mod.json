@@ -2,10 +2,10 @@
 	"schemaVersion": 1,
 	"id": "madness",
 	"version": "${version}",
-	"name": "madness",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Madness",
+	"description": "Face floating eldritch Mad Eyes, claim their Mad Cores, and summon The Madman boss to earn the Madness Maul.",
 	"authors": [
-		"Me!"
+		"MarcosAndradeV"
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",

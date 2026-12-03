@@ -1,7 +1,6 @@
 package com.madness.entity.custom;
 
 import com.madness.Madness;
-
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -14,6 +13,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 public class MadEyeModel extends SinglePartEntityModel<MadEyeEntity> {
 
@@ -21,51 +21,66 @@ public class MadEyeModel extends SinglePartEntityModel<MadEyeEntity> {
         Identifier.of(Madness.MOD_ID, "mad_eye"),
         "main"
     );
-    private final ModelPart bb_main;
+
+    private final ModelPart root;
+    private final ModelPart eyeCore;
+    private final ModelPart outerRing;
+    private final ModelPart orbitShards;
 
     public MadEyeModel(ModelPart root) {
-        this.bb_main = root.getChild("bb_main");
+        this.root = root.getChild("root");
+        this.eyeCore = this.root.getChild("eye_core");
+        this.outerRing = this.root.getChild("outer_ring");
+        this.orbitShards = this.root.getChild("orbit_shards");
     }
 
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData bb_main = modelPartData.addChild(
-            "bb_main",
-            ModelPartBuilder.create()
-                .uv(13, 5)
-                .cuboid(
-                    -1.0F,
-                    -6.0F,
-                    -1.0F,
-                    2.0F,
-                    2.0F,
-                    2.0F,
-                    new Dilation(0.0F)
-                )
-                .uv(13, 12)
-                .cuboid(
-                    -1.0F,
-                    -9.0F,
-                    -1.0F,
-                    2.0F,
-                    2.0F,
-                    2.0F,
-                    new Dilation(0.0F)
-                )
-                .uv(13, 5)
-                .cuboid(
-                    -1.0F,
-                    -12.0F,
-                    -1.0F,
-                    2.0F,
-                    2.0F,
-                    2.0F,
-                    new Dilation(0.0F)
-                ),
-            ModelTransform.pivot(0.0F, 24.0F, 0.0F)
+
+        ModelPartData root = modelPartData.addChild(
+            "root",
+            ModelPartBuilder.create(),
+            ModelTransform.pivot(0.0F, 14.0F, 0.0F)
         );
-        return TexturedModelData.of(modelData, 32, 32);
+
+        root.addChild(
+            "eye_core",
+            ModelPartBuilder.create()
+                .uv(0, 0)
+                .cuboid(-5.0F, -5.0F, -5.0F, 10.0F, 10.0F, 10.0F, new Dilation(0.0F)),
+            ModelTransform.NONE
+        );
+
+        root.addChild(
+            "outer_ring",
+            ModelPartBuilder.create()
+                .uv(0, 22)
+                .cuboid(-8.0F, -1.0F, -8.0F, 16.0F, 2.0F, 2.0F, new Dilation(0.0F))
+                .uv(0, 22)
+                .cuboid(-8.0F, -1.0F, 6.0F, 16.0F, 2.0F, 2.0F, new Dilation(0.0F))
+                .uv(0, 28)
+                .cuboid(-8.0F, -1.0F, -8.0F, 2.0F, 2.0F, 16.0F, new Dilation(0.0F))
+                .uv(0, 28)
+                .cuboid(6.0F, -1.0F, -8.0F, 2.0F, 2.0F, 16.0F, new Dilation(0.0F)),
+            ModelTransform.NONE
+        );
+
+        root.addChild(
+            "orbit_shards",
+            ModelPartBuilder.create()
+                .uv(42, 0)
+                .cuboid(7.5F, -4.5F, 7.5F, 3.0F, 5.0F, 3.0F, new Dilation(0.0F))
+                .uv(42, 0)
+                .cuboid(-10.5F, -1.0F, 7.5F, 3.0F, 5.0F, 3.0F, new Dilation(0.0F))
+                .uv(42, 0)
+                .cuboid(7.5F, -1.0F, -10.5F, 3.0F, 5.0F, 3.0F, new Dilation(0.0F))
+                .uv(42, 0)
+                .cuboid(-10.5F, -4.5F, -10.5F, 3.0F, 5.0F, 3.0F, new Dilation(0.0F)),
+            ModelTransform.NONE
+        );
+
+        return TexturedModelData.of(modelData, 64, 64);
     }
 
     @Override
@@ -76,7 +91,19 @@ public class MadEyeModel extends SinglePartEntityModel<MadEyeEntity> {
         float ageInTicks,
         float netHeadYaw,
         float headPitch
-    ) {}
+    ) {
+        this.root.pivotY = 14.0F + MathHelper.sin(ageInTicks * 0.12F) * 1.6F;
+
+        this.eyeCore.yaw = netHeadYaw * ((float) Math.PI / 180.0F);
+        this.eyeCore.pitch = headPitch * ((float) Math.PI / 180.0F);
+
+        this.outerRing.yaw = ageInTicks * 0.04F;
+        this.outerRing.roll = 0.25F + MathHelper.sin(ageInTicks * 0.07F) * 0.15F;
+
+        float shardSpeed = entity.isCharging() ? 0.24F : 0.08F;
+        this.orbitShards.yaw = -ageInTicks * shardSpeed;
+        this.orbitShards.pitch = MathHelper.cos(ageInTicks * 0.09F) * 0.12F;
+    }
 
     @Override
     public void render(
@@ -86,11 +113,11 @@ public class MadEyeModel extends SinglePartEntityModel<MadEyeEntity> {
         int overlay,
         int color
     ) {
-        bb_main.render(matrices, vertexConsumer, light, overlay, color);
+        this.root.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
     public ModelPart getPart() {
-        return bb_main;
+        return this.root;
     }
 }
