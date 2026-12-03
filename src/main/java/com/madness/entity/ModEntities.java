@@ -2,6 +2,7 @@ package com.madness.entity;
 
 import com.madness.Madness;
 import com.madness.entity.custom.*;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.Registries;
@@ -33,5 +34,7 @@ public class ModEntities {
 
     public static void registerModEntities() {
         Madness.LOGGER.info("Registering Mod Entities for " + Madness.MOD_ID);
+        FabricDefaultAttributeRegistry.register(MADEYE, MadEyeEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(MADMAN, MadmanEntity.createAttributes());
     }
 }

@@ -113,7 +113,7 @@ public class MadmanModel extends EntityModel<MadmanEntity> {
         int color
     ) {
         orc_boss.render(matrices, vertexConsumer, light, overlay, color);
-        orc_boss.render(matrices, vertexConsumer, light, overlay, color);
+        orc_boss2.render(matrices, vertexConsumer, light, overlay, color);
         bb_main.render(matrices, vertexConsumer, light, overlay, color);
     }
 

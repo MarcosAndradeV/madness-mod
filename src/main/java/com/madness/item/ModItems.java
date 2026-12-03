@@ -25,7 +25,7 @@ public class ModItems {
     );
     public static final Item MAD_MAN_SPAWN_EGG = Registry.register(
         Registries.ITEM,
-        Identifier.of(Madness.MOD_ID, "mad_core"),
+        Identifier.of(Madness.MOD_ID, "mad_man_spawn_egg"),
         new SpawnEggItem(
             ModEntities.MADMAN,
             0x3A2EAD, // primary egg color (purple-ish)

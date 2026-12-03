@@ -37,7 +37,7 @@ public class MadmanEntity extends ZombieEntity {
     protected void initGoals() {
         super.initGoals();
         // Goal priorities: lower number = higher priority
-        this.goalSelector.add(0, new AttackGoal(this)); // can swim
+        this.goalSelector.add(0, new AttackGoal(this));
     }
 
     @Override
