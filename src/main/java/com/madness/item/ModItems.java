@@ -1,6 +1,7 @@
 package com.madness.item;
 
 import com.madness.Madness;
+import com.madness.block.ModBlocks;
 import com.madness.entity.ModEntities;
 import com.madness.item.custom.DarkEssenceItem;
 import com.madness.item.custom.MadCoreItem;
@@ -12,8 +13,6 @@ import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.ToolMaterials;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.Text;
@@ -35,13 +34,11 @@ public class ModItems {
     public static final Item MADNESS_MAUL = registerItem(
         "madness_maul",
         new MadnessMaulItem(
-            ToolMaterials.NETHERITE,
             new Item.Settings()
+                .maxDamage(1561)
                 .rarity(Rarity.EPIC)
                 .fireproof()
-                .attributeModifiers(
-                    SwordItem.createAttributeModifiers(ToolMaterials.NETHERITE, 6, -3.1f)
-                )
+                .attributeModifiers(MadnessMaulItem.createMaulAttributeModifiers())
         )
     );
 
@@ -49,8 +46,8 @@ public class ModItems {
         "mad_eye_spawn_egg",
         new SpawnEggItem(
             ModEntities.MADEYE,
-            0x111018, // obsidian black
-            0xE5C158, // bright gold spots
+            0x111018,
+            0xE5C158,
             new Item.Settings()
         )
     );
@@ -59,8 +56,8 @@ public class ModItems {
         "mad_man_spawn_egg",
         new SpawnEggItem(
             ModEntities.MADMAN,
-            0x2D1342, // deep eldritch purple
-            0xFF9F1C, // burning amber-gold spots
+            0x2D1342,
+            0xFF9F1C,
             new Item.Settings()
         )
     );
@@ -72,11 +69,12 @@ public class ModItems {
             .icon(() -> new ItemStack(MAD_CORE))
             .displayName(Text.translatable("itemGroup.madness.madness"))
             .entries((displayContext, entries) -> {
+                entries.add(DARK_ESSENCE);
                 entries.add(MAD_CORE);
                 entries.add(MADNESS_MAUL);
+                entries.add(ModBlocks.GILDED_CRYING_OBSIDIAN);
                 entries.add(MAD_EYE_SPAWN_EGG);
                 entries.add(MAD_MAN_SPAWN_EGG);
-                entries.add(DARK_ESSENCE);
             })
             .build()
     );
@@ -96,6 +94,9 @@ public class ModItems {
             entries.add(MAD_CORE);
             entries.add(DARK_ESSENCE);
         });
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries ->
+            entries.add(ModBlocks.GILDED_CRYING_OBSIDIAN)
+        );
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries ->
             entries.add(MADNESS_MAUL)
         );

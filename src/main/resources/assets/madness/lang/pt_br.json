@@ -1,0 +1,43 @@
+{
+  "item.madness.mad_core": "Núcleo da Loucura",
+  "item.madness.dark_essence": "Essência Sombria",
+  "item.madness.mad_core.tooltip": "Use no centro de um altar 3x3 de Obsidiana Chorona com 4 Blocos de Ouro nos cantos para invocar The Madman.",
+  "item.madness.mad_core.wrong_altar": "Requer uma base 3x3 de Obsidiana Chorona com 4 pilares de Bloco de Ouro nos cantos.",
+  "item.madness.mad_core.peaceful": "The Madman não pode ser invocado na dificuldade Pacífica.",
+  "item.madness.mad_core.no_space": "Não há espaço vertical suficiente acima do altar para invocar The Madman.",
+  "item.madness.mad_core.ritual_active": "Um ritual de invocação já está em andamento aqui.",
+
+  "item.madness.madness_maul": "Malho da Loucura",
+  "item.madness.madness_maul.gilded_edge": "Fio Dourado %s",
+  "item.madness.madness_maul.tooltip": "Clique com o botão direito para desferir o Golpe da Loucura, lançando inimigos próximos para o alto.",
+  "item.madness.madness_maul.sneak_tooltip": "Agachar + Botão direito lança você para o alto para emendar um golpe em queda.",
+
+  "item.madness.mad_eye_spawn_egg": "Ovo Gerador de Mad Eye",
+  "item.madness.mad_man_spawn_egg": "Ovo Gerador de The Madman",
+
+  "block.madness.gilded_crying_obsidian": "Obsidiana Chorona Dourada",
+
+  "entity.madness.mad_eye": "Mad Eye",
+  "entity.madness.mad_man": "The Madman",
+  "entity.madness.mad_man.enraged": "The Madman - Enfurecido",
+  "entity.madness.ritual": "Ritual da Loucura",
+
+  "effect.madness.insanity": "Insanidade",
+
+  "itemGroup.madness.madness": "Madness",
+
+  "advancements.madness.root.title": "Olhos na Escuridão",
+  "advancements.madness.root.description": "Enfrente um Mad Eye ou sinta os primeiros sinais da Insanidade.",
+  "advancements.madness.dark_essence.title": "Essência Sombria",
+  "advancements.madness.dark_essence.description": "Obtenha Essência Sombria derrotando um Mad Eye.",
+  "advancements.madness.mad_core.title": "Coração Dourado",
+  "advancements.madness.mad_core.description": "Crie um Núcleo da Loucura com Essência Sombria, Barras de Ouro e Obsidiana Chorona.",
+  "advancements.madness.kill_madman.title": "Queda da Loucura",
+  "advancements.madness.kill_madman.description": "Invoque e derrote The Madman em seu altar 3x3.",
+  "advancements.madness.gilded_edge.title": "Fúria Dourada",
+  "advancements.madness.gilded_edge.description": "Imbua o Malho da Loucura com um Núcleo da Loucura na Bigorna.",
+  "advancements.madness.insanity_collapse.title": "À Beira do Colapso",
+  "advancements.madness.insanity_collapse.description": "Alcance Insanidade IV e sinta o Frenesi. Beba Mel ou aproxime-se de Ouro e luz para se recuperar.",
+  "advancements.madness.gilded_obsidian.title": "Santuário Profano",
+  "advancements.madness.gilded_obsidian.description": "Crie Obsidiana Chorona Dourada para afastar monstros comuns e atrair Mad Eyes."
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "madness:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:honey_bottle"
+    },
+    "title": {
+      "translate": "advancements.madness.insanity_collapse.title"
+    },
+    "description": {
+      "translate": "advancements.madness.insanity_collapse.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "collapse": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "madness:insanity": {
+            "amplifier": {
+              "min": 3
+            }
+          }
+        }
+      }
+    }
+  }
+}

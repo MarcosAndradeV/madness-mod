@@ -30,6 +30,19 @@ public class MadEyeRenderer extends MobEntityRenderer<MadEyeEntity, MadEyeModel>
     }
 
     @Override
+    protected RenderLayer getRenderLayer(
+        MadEyeEntity entity,
+        boolean showBody,
+        boolean translucent,
+        boolean showOutline
+    ) {
+        if (entity.isHallucination() && showBody) {
+            return RenderLayer.getItemEntityTranslucentCull(this.getTexture(entity));
+        }
+        return super.getRenderLayer(entity, showBody, translucent, showOutline);
+    }
+
+    @Override
     public Identifier getTexture(MadEyeEntity entity) {
         return TEXTURE;
     }

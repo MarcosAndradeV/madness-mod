@@ -1,0 +1,30 @@
+{
+  "parent": "madness:dark_essence",
+  "display": {
+    "icon": {
+      "id": "madness:mad_core"
+    },
+    "title": {
+      "translate": "advancements.madness.mad_core.title"
+    },
+    "description": {
+      "translate": "advancements.madness.mad_core.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_mad_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "madness:mad_core"
+          }
+        ]
+      }
+    }
+  }
+}

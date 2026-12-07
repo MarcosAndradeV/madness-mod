@@ -1,0 +1,30 @@
+{
+  "parent": "madness:root",
+  "display": {
+    "icon": {
+      "id": "madness:dark_essence"
+    },
+    "title": {
+      "translate": "advancements.madness.dark_essence.title"
+    },
+    "description": {
+      "translate": "advancements.madness.dark_essence.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_dark_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "madness:dark_essence"
+          }
+        ]
+      }
+    }
+  }
+}

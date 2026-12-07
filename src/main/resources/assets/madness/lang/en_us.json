@@ -1,20 +1,43 @@
 {
   "item.madness.mad_core": "Mad Core",
   "item.madness.dark_essence": "Dark Essence",
-  "item.madness.mad_core.tooltip": "Use on Crying Obsidian or a Block of Gold to summon The Madman.",
-  "item.madness.mad_core.wrong_block": "Use on Crying Obsidian or a Block of Gold to summon The Madman.",
+  "item.madness.mad_core.tooltip": "Use on the center of a 3x3 Crying Obsidian altar with 4 Gold Block corner pillars to summon The Madman.",
+  "item.madness.mad_core.wrong_altar": "Requires a 3x3 Crying Obsidian base with 4 Gold Block pillars on the corners.",
   "item.madness.mad_core.peaceful": "The Madman cannot be summoned in Peaceful difficulty.",
   "item.madness.mad_core.no_space": "Not enough vertical space above the altar to summon The Madman.",
+  "item.madness.mad_core.ritual_active": "A summoning ritual is already underway here.",
 
   "item.madness.madness_maul": "Madness Maul",
-  "item.madness.madness_maul.tooltip": "Right-click to unleash a Madness Slam, launching nearby foes skyward.",
+  "item.madness.madness_maul.gilded_edge": "Gilded Edge %s",
+  "item.madness.madness_maul.tooltip": "Right-click to unleash Madness Slam, launching nearby foes skyward.",
+  "item.madness.madness_maul.sneak_tooltip": "Sneak + Right-click to launch yourself skyward for a falling smash.",
 
   "item.madness.mad_eye_spawn_egg": "Mad Eye Spawn Egg",
   "item.madness.mad_man_spawn_egg": "The Madman Spawn Egg",
 
+  "block.madness.gilded_crying_obsidian": "Gilded Crying Obsidian",
+
   "entity.madness.mad_eye": "Mad Eye",
   "entity.madness.mad_man": "The Madman",
   "entity.madness.mad_man.enraged": "The Madman - Enraged",
+  "entity.madness.ritual": "Ritual of Madness",
 
-  "itemGroup.madness.madness": "Madness"
+  "effect.madness.insanity": "Insanity",
+
+  "itemGroup.madness.madness": "Madness",
+
+  "advancements.madness.root.title": "Eyes in the Dark",
+  "advancements.madness.root.description": "Encounter a Mad Eye or feel the creeping grip of Insanity.",
+  "advancements.madness.dark_essence.title": "Dark Essence",
+  "advancements.madness.dark_essence.description": "Collect Dark Essence dropped by a defeated Mad Eye.",
+  "advancements.madness.mad_core.title": "Golden Heart",
+  "advancements.madness.mad_core.description": "Craft a Mad Core from Dark Essence, Gold Ingots, and Crying Obsidian.",
+  "advancements.madness.kill_madman.title": "Fall of Madness",
+  "advancements.madness.kill_madman.description": "Summon and defeat The Madman at his 3x3 altar.",
+  "advancements.madness.gilded_edge.title": "Gilded Fury",
+  "advancements.madness.gilded_edge.description": "Imbue the Madness Maul with a Mad Core on an Anvil.",
+  "advancements.madness.insanity_collapse.title": "Brink of Collapse",
+  "advancements.madness.insanity_collapse.description": "Reach Insanity IV and experience Frenzy. Drink Honey or seek Gold and light to recover.",
+  "advancements.madness.gilded_obsidian.title": "Profane Sanctuary",
+  "advancements.madness.gilded_obsidian.description": "Craft Gilded Crying Obsidian to ward off common monsters while attracting Mad Eyes."
 }

@@ -1,8 +1,8 @@
 package com.madness.item.custom;
 
+import com.madness.block.ModBlocks;
 import com.madness.entity.ModEntities;
-import com.madness.entity.custom.MadEyeEntity;
-import com.madness.entity.custom.MadmanEntity;
+import com.madness.entity.custom.MadnessRitualEntity;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -11,7 +11,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -19,6 +18,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
@@ -35,14 +35,24 @@ public class MadCoreItem extends Item {
         PlayerEntity player = context.getPlayer();
         BlockState state = world.getBlockState(pos);
 
-        if (!state.isOf(Blocks.CRYING_OBSIDIAN) && !state.isOf(Blocks.GOLD_BLOCK)) {
+        if (!isValidAltarBase(state)) {
             if (player != null && !world.isClient) {
                 player.sendMessage(
-                    Text.translatable("item.madness.mad_core.wrong_block").formatted(Formatting.GOLD),
+                    Text.translatable("item.madness.mad_core.wrong_altar").formatted(Formatting.GOLD),
                     true
                 );
             }
             return ActionResult.PASS;
+        }
+
+        if (!hasValidAltarStructure(world, pos)) {
+            if (player != null && !world.isClient) {
+                player.sendMessage(
+                    Text.translatable("item.madness.mad_core.wrong_altar").formatted(Formatting.GOLD),
+                    true
+                );
+            }
+            return ActionResult.FAIL;
         }
 
         if (world.getDifficulty() == Difficulty.PEACEFUL) {
@@ -66,73 +76,45 @@ public class MadCoreItem extends Item {
         }
 
         if (world instanceof ServerWorld serverWorld) {
-            MadmanEntity madman = ModEntities.MADMAN.create(serverWorld);
-            if (madman == null) {
+            List<MadnessRitualEntity> active = serverWorld.getEntitiesByClass(
+                MadnessRitualEntity.class,
+                new Box(pos).expand(3.0),
+                e -> e.isAlive()
+            );
+            if (!active.isEmpty()) {
+                if (player != null) {
+                    player.sendMessage(
+                        Text.translatable("item.madness.mad_core.ritual_active").formatted(Formatting.GOLD),
+                        true
+                    );
+                }
                 return ActionResult.FAIL;
             }
 
-            float yaw = player != null ? player.getYaw() + 180.0f : 0.0f;
-            madman.refreshPositionAndAngles(
+            MadnessRitualEntity ritual = ModEntities.RITUAL.create(serverWorld);
+            if (ritual == null) {
+                return ActionResult.FAIL;
+            }
+
+            ritual.refreshPositionAndAngles(
                 pos.getX() + 0.5,
                 pos.getY() + 1.0,
                 pos.getZ() + 0.5,
-                yaw,
+                0.0f,
                 0.0f
             );
-            madman.beginEmergence();
-            serverWorld.spawnEntity(madman);
-
-            serverWorld.playSound(
-                null,
-                pos,
-                SoundEvents.ENTITY_WITHER_SPAWN,
-                SoundCategory.HOSTILE,
-                1.3f,
-                0.75f
-            );
-            serverWorld.playSound(
-                null,
-                pos,
-                SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER,
-                SoundCategory.WEATHER,
-                1.0f,
-                0.9f
-            );
-
-            for (int y = 1; y <= 5; y++) {
-                serverWorld.spawnParticles(
-                    MadEyeEntity.GOLD_DUST,
-                    pos.getX() + 0.5,
-                    pos.getY() + y,
-                    pos.getZ() + 0.5,
-                    14,
-                    0.7,
-                    0.4,
-                    0.7,
-                    0.05
-                );
-                serverWorld.spawnParticles(
-                    MadEyeEntity.VOID_DUST,
-                    pos.getX() + 0.5,
-                    pos.getY() + y,
-                    pos.getZ() + 0.5,
-                    12,
-                    0.8,
-                    0.4,
-                    0.8,
-                    0.05
-                );
+            if (player != null) {
+                ritual.setSummonYaw(player.getYaw() + 180.0f);
             }
-            serverWorld.spawnParticles(
-                ParticleTypes.SOUL_FIRE_FLAME,
-                pos.getX() + 0.5,
-                pos.getY() + 1.2,
-                pos.getZ() + 0.5,
-                25,
-                0.9,
-                0.8,
-                0.9,
-                0.08
+            serverWorld.spawnEntity(ritual);
+
+            serverWorld.playSound(
+                null,
+                pos,
+                SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE,
+                SoundCategory.HOSTILE,
+                1.2f,
+                0.7f
             );
 
             if (player != null) {
@@ -144,6 +126,27 @@ public class MadCoreItem extends Item {
         }
 
         return ActionResult.success(world.isClient);
+    }
+
+    private static boolean isValidAltarBase(BlockState state) {
+        return state.isOf(Blocks.CRYING_OBSIDIAN) || state.isOf(ModBlocks.GILDED_CRYING_OBSIDIAN);
+    }
+
+    private static boolean hasValidAltarStructure(World world, BlockPos center) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (!isValidAltarBase(world.getBlockState(center.add(dx, 0, dz)))) {
+                    return false;
+                }
+            }
+        }
+        int[][] corners = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+        for (int[] c : corners) {
+            if (!world.getBlockState(center.add(c[0], 1, c[1])).isOf(Blocks.GOLD_BLOCK)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean hasClearance(World world, BlockPos altarPos) {

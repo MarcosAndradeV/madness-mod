@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    ".#.",
+    "#C#",
+    ".#."
+  ],
+  "key": {
+    ".": {
+      "item": "madness:dark_essence"
+    },
+    "#": {
+      "item": "minecraft:gold_nugget"
+    },
+    "C": {
+      "item": "minecraft:crying_obsidian"
+    }
+  },
+  "result": {
+    "id": "madness:gilded_crying_obsidian",
+    "count": 4
+  }
+}

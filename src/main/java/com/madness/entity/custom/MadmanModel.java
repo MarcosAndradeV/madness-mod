@@ -142,8 +142,8 @@ public class MadmanModel extends SinglePartEntityModel<MadmanEntity> {
     ) {
         this.head.yaw = headYaw * ((float) Math.PI / 180.0F);
         this.head.pitch = headPitch * ((float) Math.PI / 180.0F);
+        this.head.roll = 0.0F;
 
-        // Heavy stride & idle breathing
         float stride = MathHelper.cos(limbAngle * 0.55F) * 0.75F * limbDistance;
         this.leftLeg.pitch = -stride;
         this.rightLeg.pitch = stride;
@@ -155,7 +155,6 @@ public class MadmanModel extends SinglePartEntityModel<MadmanEntity> {
         this.rightArm.roll = 0.05F + breathe * 0.5F;
         this.body.pitch = 0.0F;
 
-        // Emergence roar pose
         int emerge = entity.getEmergenceTicks();
         if (emerge > 0) {
             float t = emerge / 35.0F;
@@ -167,7 +166,28 @@ public class MadmanModel extends SinglePartEntityModel<MadmanEntity> {
             return;
         }
 
-        // Ground slam windup & impact
+        int stagger = entity.getStaggerTicks();
+        if (stagger > 0) {
+            float wobble = MathHelper.sin(animationProgress * 0.5F) * 0.08F;
+            this.head.pitch = 0.55F;
+            this.head.roll = wobble;
+            this.body.pitch = 0.25F;
+            this.leftArm.pitch = 0.45F + wobble;
+            this.rightArm.pitch = 0.45F - wobble;
+            this.leftArm.roll = -0.25F;
+            this.rightArm.roll = 0.25F;
+            return;
+        }
+
+        int pull = entity.getPullTicks();
+        if (pull > 0) {
+            float p = pull / 18.0F;
+            this.rightArm.pitch = -1.6F * MathHelper.sin(p * (float) Math.PI);
+            this.leftArm.pitch = -0.6F * p;
+            this.body.pitch = 0.12F * p;
+            return;
+        }
+
         int slam = entity.getSlamTicks();
         if (slam > 0) {
             if (slam > 8) {
@@ -184,7 +204,6 @@ public class MadmanModel extends SinglePartEntityModel<MadmanEntity> {
             return;
         }
 
-        // Normal melee uppercut swing
         int atk = entity.getAttackTicks();
         if (atk > 0) {
             float progress = 1.0F - (atk / 12.0F);

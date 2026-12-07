@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "madness:block/gilded_crying_obsidian"
+  }
+}

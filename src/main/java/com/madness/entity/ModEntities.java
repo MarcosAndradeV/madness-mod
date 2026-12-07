@@ -3,6 +3,7 @@ package com.madness.entity;
 import com.madness.Madness;
 import com.madness.entity.custom.MadEyeEntity;
 import com.madness.entity.custom.MadmanEntity;
+import com.madness.entity.custom.MadnessRitualEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -38,6 +39,18 @@ public class ModEntities {
             SpawnGroup.MONSTER
         )
             .dimensions(0.85f, 0.85f)
+            .makeFireImmune()
+            .build()
+    );
+
+    public static final EntityType<MadnessRitualEntity> RITUAL = Registry.register(
+        Registries.ENTITY_TYPE,
+        Identifier.of(Madness.MOD_ID, "ritual"),
+        EntityType.Builder.<MadnessRitualEntity>create(
+            MadnessRitualEntity::new,
+            SpawnGroup.MISC
+        )
+            .dimensions(0.5f, 0.5f)
             .makeFireImmune()
             .build()
     );

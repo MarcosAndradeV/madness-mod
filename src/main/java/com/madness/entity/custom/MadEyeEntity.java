@@ -1,6 +1,11 @@
 package com.madness.entity.custom;
 
+import com.madness.block.ModBlocks;
+import com.madness.effect.InsanityHelper;
 import java.util.EnumSet;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
@@ -20,10 +25,9 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -43,6 +47,10 @@ public class MadEyeEntity extends HostileEntity {
         MadEyeEntity.class,
         TrackedDataHandlerRegistry.BOOLEAN
     );
+    private static final TrackedData<Boolean> HALLUCINATION = DataTracker.registerData(
+        MadEyeEntity.class,
+        TrackedDataHandlerRegistry.BOOLEAN
+    );
 
     public static final DustParticleEffect GOLD_DUST = new DustParticleEffect(
         new Vector3f(0.90f, 0.76f, 0.35f),
@@ -52,6 +60,11 @@ public class MadEyeEntity extends HostileEntity {
         new Vector3f(0.42f, 0.11f, 0.60f),
         1.1f
     );
+
+    private int hallucinationTicks;
+    private int teleportCooldown;
+    private int synergyScanCooldown;
+    private boolean nearCryingObsidian;
 
     public MadEyeEntity(
         EntityType<? extends HostileEntity> entityType,
@@ -75,6 +88,7 @@ public class MadEyeEntity extends HostileEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(CHARGING, false);
+        builder.add(HALLUCINATION, false);
     }
 
     public boolean isCharging() {
@@ -83,6 +97,31 @@ public class MadEyeEntity extends HostileEntity {
 
     public void setCharging(boolean charging) {
         this.dataTracker.set(CHARGING, charging);
+    }
+
+    public boolean isHallucination() {
+        return this.dataTracker.get(HALLUCINATION);
+    }
+
+    public void setHallucination(boolean hallucination) {
+        this.dataTracker.set(HALLUCINATION, hallucination);
+        if (hallucination) {
+            this.experiencePoints = 0;
+        }
+    }
+
+    public boolean isNearCryingObsidian() {
+        return this.nearCryingObsidian;
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return !this.isHallucination() && super.shouldDropLoot();
+    }
+
+    @Override
+    public boolean shouldDropXp() {
+        return !this.isHallucination() && super.shouldDropXp();
     }
 
     @Override
@@ -116,6 +155,153 @@ public class MadEyeEntity extends HostileEntity {
     }
 
     @Override
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isHallucination()) {
+            if (this.getWorld() instanceof ServerWorld serverWorld) {
+                this.poofPhantom(serverWorld);
+                this.discard();
+            }
+            return true;
+        }
+        boolean hit = super.damage(source, amount);
+        if (hit && !this.getWorld().isClient && this.isAlive() && this.teleportCooldown <= 0) {
+            Entity attacker = source.getAttacker();
+            if (attacker != null && this.squaredDistanceTo(attacker) < 25.0) {
+                this.tryCorneredTeleport(attacker.getPos());
+            }
+        }
+        return hit;
+    }
+
+    private void poofPhantom(ServerWorld serverWorld) {
+        serverWorld.spawnParticles(
+            VOID_DUST,
+            this.getX(),
+            this.getBodyY(0.5),
+            this.getZ(),
+            14,
+            0.35,
+            0.35,
+            0.35,
+            0.04
+        );
+        serverWorld.spawnParticles(
+            GOLD_DUST,
+            this.getX(),
+            this.getBodyY(0.5),
+            this.getZ(),
+            8,
+            0.25,
+            0.25,
+            0.25,
+            0.03
+        );
+        this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 0.4f, 1.6f);
+    }
+
+    private boolean tryCorneredTeleport(Vec3d threatPos) {
+        if (!(this.getWorld() instanceof ServerWorld serverWorld)) {
+            return false;
+        }
+        for (int attempt = 0; attempt < 8; attempt++) {
+            double angle = this.random.nextDouble() * Math.PI * 2.0;
+            double dist = 5.0 + this.random.nextDouble() * 4.0;
+            double tx = this.getX() + Math.cos(angle) * dist;
+            double tz = this.getZ() + Math.sin(angle) * dist;
+            double ty = this.getY() + 1.0 + this.random.nextDouble() * 2.5;
+
+            if (tx * tx + tz * tz > 0 && new Vec3d(tx, ty, tz).squaredDistanceTo(threatPos) < 25.0) {
+                continue;
+            }
+
+            BlockPos check = BlockPos.ofFloored(tx, ty, tz);
+            if (serverWorld.getBlockState(check).getCollisionShape(serverWorld, check).isEmpty()
+                && serverWorld.getBlockState(check.up()).getCollisionShape(serverWorld, check.up()).isEmpty()) {
+                serverWorld.spawnParticles(
+                    VOID_DUST,
+                    this.getX(),
+                    this.getBodyY(0.5),
+                    this.getZ(),
+                    12,
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.05
+                );
+                this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.3f);
+                this.refreshPositionAndAngles(tx, ty, tz, this.getYaw(), this.getPitch());
+                this.teleportCooldown = 100;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    protected void mobTick() {
+        super.mobTick();
+
+        if (this.isHallucination()) {
+            this.hallucinationTicks++;
+            if (this.hallucinationTicks >= 160 && this.getWorld() instanceof ServerWorld serverWorld) {
+                this.poofPhantom(serverWorld);
+                this.discard();
+            }
+            return;
+        }
+
+        if (this.teleportCooldown > 0) {
+            this.teleportCooldown--;
+        }
+
+        LivingEntity target = this.getTarget();
+        if (target != null && this.teleportCooldown <= 0 && this.squaredDistanceTo(target) < 16.0) {
+            this.tryCorneredTeleport(target.getPos());
+        }
+
+        if (this.synergyScanCooldown > 0) {
+            this.synergyScanCooldown--;
+        } else {
+            this.synergyScanCooldown = 20;
+            this.nearCryingObsidian = this.scanForCryingObsidian();
+        }
+
+        if (this.nearCryingObsidian && this.age % 40 == 0 && this.getHealth() < this.getMaxHealth()) {
+            this.heal(1.0f);
+            if (this.getWorld() instanceof ServerWorld serverWorld) {
+                serverWorld.spawnParticles(
+                    GOLD_DUST,
+                    this.getX(),
+                    this.getBodyY(0.5),
+                    this.getZ(),
+                    5,
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.02
+                );
+            }
+        }
+    }
+
+    private boolean scanForCryingObsidian() {
+        BlockPos origin = this.getBlockPos();
+        World world = this.getWorld();
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dy = -6; dy <= 6; dy++) {
+                for (int dz = -6; dz <= 6; dz++) {
+                    BlockState state = world.getBlockState(origin.add(dx, dy, dz));
+                    if (state.isOf(Blocks.CRYING_OBSIDIAN)
+                        || state.isOf(ModBlocks.GILDED_CRYING_OBSIDIAN)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.getWorld().isClient) {
@@ -138,8 +324,22 @@ public class MadEyeEntity extends HostileEntity {
     }
 
     @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("Hallucination", this.isHallucination());
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (nbt.getBoolean("Hallucination")) {
+            this.setHallucination(true);
+        }
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_ENDERMAN_AMBIENT;
+        return this.isHallucination() ? null : SoundEvents.ENTITY_ENDERMAN_AMBIENT;
     }
 
     @Override
@@ -226,16 +426,22 @@ public class MadEyeEntity extends HostileEntity {
             double hoverY = target.getY() + 2.5;
             if (!canSee || distSq > 144.0) {
                 this.eye.getMoveControl().moveTo(target.getX(), hoverY, target.getZ(), 1.1);
-            } else if (distSq < 25.0) {
+            } else if (distSq < 36.0) {
                 Vec3d away = this.eye.getPos().subtract(target.getPos()).normalize();
                 this.eye.getMoveControl().moveTo(
-                    this.eye.getX() + away.x * 4.0,
+                    this.eye.getX() + away.x * 4.5,
                     hoverY,
-                    this.eye.getZ() + away.z * 4.0,
-                    1.0
+                    this.eye.getZ() + away.z * 4.5,
+                    1.05
                 );
             } else if (Math.abs(this.eye.getY() - hoverY) > 1.2) {
                 this.eye.getMoveControl().moveTo(this.eye.getX(), hoverY, this.eye.getZ(), 0.9);
+            }
+
+            // Hallucinations only hover and stare without firing beams
+            if (this.eye.isHallucination()) {
+                this.eye.setCharging(false);
+                return;
             }
 
             if (!canSee || distSq > 400.0) {
@@ -257,8 +463,9 @@ public class MadEyeEntity extends HostileEntity {
                 this.eye.playSound(SoundEvents.ENTITY_ENDERMAN_STARE, 0.55f, 1.5f);
             }
 
+            int requiredCharge = this.eye.isNearCryingObsidian() ? 21 : 35;
+
             if (this.eye.getWorld() instanceof ServerWorld serverWorld) {
-                // Converging charge particles
                 if (this.chargeTicks % 3 == 0) {
                     serverWorld.spawnParticles(
                         GOLD_DUST,
@@ -273,10 +480,10 @@ public class MadEyeEntity extends HostileEntity {
                     );
                 }
 
-                if (this.chargeTicks >= 35) {
+                if (this.chargeTicks >= requiredCharge) {
                     this.fireMadnessGaze(serverWorld, target);
                     this.chargeTicks = 0;
-                    this.cooldownTicks = 50;
+                    this.cooldownTicks = this.eye.isNearCryingObsidian() ? 40 : 50;
                     this.eye.setCharging(false);
                 }
             }
@@ -315,8 +522,7 @@ public class MadEyeEntity extends HostileEntity {
             );
 
             target.damage(this.eye.getDamageSources().magic(), 5.0f);
-            target.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 100, 0), this.eye);
-            target.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 60, 0), this.eye);
+            InsanityHelper.addLevel(target, 1);
             this.eye.playSound(SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 0.45f, 1.7f);
         }
     }

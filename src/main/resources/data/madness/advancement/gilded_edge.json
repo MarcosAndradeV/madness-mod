@@ -1,0 +1,23 @@
+{
+  "parent": "madness:kill_madman",
+  "display": {
+    "icon": {
+      "id": "madness:madness_maul"
+    },
+    "title": {
+      "translate": "advancements.madness.gilded_edge.title"
+    },
+    "description": {
+      "translate": "advancements.madness.gilded_edge.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "imbued": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

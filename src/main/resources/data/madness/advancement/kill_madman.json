@@ -1,0 +1,34 @@
+{
+  "parent": "madness:mad_core",
+  "display": {
+    "icon": {
+      "id": "madness:madness_maul"
+    },
+    "title": {
+      "translate": "advancements.madness.kill_madman.title"
+    },
+    "description": {
+      "translate": "advancements.madness.kill_madman.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill_madman": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "madness:mad_man"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

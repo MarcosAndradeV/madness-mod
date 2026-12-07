@@ -3,7 +3,10 @@
 	"package": "com.madness.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ExampleMixin"
+		"ExampleMixin",
+		"AnvilScreenHandlerMixin",
+		"HoneyBottleItemMixin",
+		"SpawnHelperMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
