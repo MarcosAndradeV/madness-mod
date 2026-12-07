@@ -2,6 +2,7 @@ package com.madness.item;
 
 import com.madness.Madness;
 import com.madness.entity.ModEntities;
+import com.madness.item.custom.DarkEssenceItem;
 import com.madness.item.custom.MadCoreItem;
 import com.madness.item.custom.MadnessMaulItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -24,6 +25,11 @@ public class ModItems {
     public static final Item MAD_CORE = registerItem(
         "mad_core",
         new MadCoreItem(new Item.Settings().rarity(Rarity.RARE))
+    );
+
+    public static final Item DARK_ESSENCE = registerItem(
+        "dark_essence",
+        new DarkEssenceItem(new Item.Settings().rarity(Rarity.COMMON))
     );
 
     public static final Item MADNESS_MAUL = registerItem(
@@ -70,6 +76,7 @@ public class ModItems {
                 entries.add(MADNESS_MAUL);
                 entries.add(MAD_EYE_SPAWN_EGG);
                 entries.add(MAD_MAN_SPAWN_EGG);
+                entries.add(DARK_ESSENCE);
             })
             .build()
     );
@@ -85,9 +92,10 @@ public class ModItems {
     public static void registerModItems() {
         Madness.LOGGER.info("Registering Mod Items for " + Madness.MOD_ID);
 
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries ->
-            entries.add(MAD_CORE)
-        );
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
+            entries.add(MAD_CORE);
+            entries.add(DARK_ESSENCE);
+        });
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries ->
             entries.add(MADNESS_MAUL)
         );

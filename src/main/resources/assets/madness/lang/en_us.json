@@ -1,5 +1,6 @@
 {
   "item.madness.mad_core": "Mad Core",
+  "item.madness.dark_essence": "Dark Essence",
   "item.madness.mad_core.tooltip": "Use on Crying Obsidian or a Block of Gold to summon The Madman.",
   "item.madness.mad_core.wrong_block": "Use on Crying Obsidian or a Block of Gold to summon The Madman.",
   "item.madness.mad_core.peaceful": "The Madman cannot be summoned in Peaceful difficulty.",
